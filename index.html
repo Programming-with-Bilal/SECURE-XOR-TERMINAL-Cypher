@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SECURE XOR TERMINAL | Cypher</title>
+    <style>
+
+        :root {
+            --neon-blue: #00eaff;
+            --neon-pink: #ff00ff;
+            --dark-bg: #0a0a0a;
+            --dark-surface: #171717;
+            --border-color: #333;
+            --glow-filter: drop-shadow(0 0 4px var(--neon-blue)) drop-shadow(0 0 8px var(--neon-blue));
+            --security-green: #39ff14; /* For success/status indicators */
+        }
+
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none; 
+            -ms-user-select: none;
+            user-select: none; 
+        }
+
+        input[type="text"], textarea {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            user-select: text !important;
+        }
+
+
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: var(--dark-bg);
+            color: var(--neon-blue);
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--dark-surface);
+            padding: 40px;
+            border-radius: 4px;
+            border: 2px solid var(--security-green);
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.4);
+            max-width: 850px;
+            width: 100%;
+        }
+
+        h1 {
+            color: var(--neon-pink);
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 700;
+            text-shadow: 0 0 8px var(--neon-pink), 0 0 12px var(--neon-pink);
+            letter-spacing: 4px; 
+            font-size: 2.5em;
+        }
+
+        p.author {
+            text-align: center;
+            margin-top: 0;
+            color: var(--security-green);
+            font-size: 0.8em;
+            margin-bottom: 30px;
+            text-shadow: 0 0 3px var(--security-green);
+        }
+
+        fieldset {
+            border: 1px solid var(--neon-blue);
+            border-radius: 0; 
+            padding: 25px;
+            margin-bottom: 35px;
+            box-shadow: 0 0 12px rgba(0, 234, 255, 0.3);
+            background: rgba(0, 0, 0, 0.3); 
+        }
+
+        legend {
+            font-weight: 600;
+            color: var(--neon-blue);
+            padding: 0 15px;
+            text-transform: uppercase;
+            background-color: var(--dark-surface);
+            filter: var(--glow-filter);
+            font-size: 1.1em;
+            border: 1px solid var(--neon-blue);
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--security-green);
+            text-shadow: 0 0 3px var(--security-green);
+            text-transform: uppercase;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--neon-blue);
+            border-radius: 0; 
+            box-sizing: border-box;
+            background-color: #0d0d0d;
+            color: var(--neon-blue);
+            font-size: 16px;
+            filter: drop-shadow(0 0 1px var(--neon-blue));
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--neon-pink);
+            outline: none;
+            box-shadow: 0 0 10px var(--neon-pink);
+            color: var(--neon-pink);
+            caret-color: var(--neon-pink);
+        }
+
+        textarea {
+            height: 180px;
+            resize: vertical;
+        }
+
+        
+        .button-group {
+            display: flex;
+            gap: 25px;
+            margin-top: 15px;
+        }
+
+        input[type="button"] {
+            background-color: var(--dark-bg);
+            color: var(--neon-pink);
+            padding: 15px 30px;
+            border: 2px solid var(--neon-pink);
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            transition: background-color 0.2s, box-shadow 0.2s, color 0.2s;
+            flex-grow: 1;
+            text-shadow: 0 0 5px var(--neon-pink);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input[type="button"]:hover {
+            background-color: var(--neon-pink);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px var(--neon-pink);
+            border-color: var(--neon-pink);
+        }
+    </style>
+    <script type="text/javascript">
+        function onClickEncrypt(inputId, keyId, outputId) {
+            const inputText = document.getElementById(inputId).value;
+            const key = document.getElementById(keyId).value;
+            const encrypted = xorEncrypt(inputText, key);
+            document.getElementById(outputId).value = encrypted;
+        }
+
+        function onClickDecrypt(inputId, keyId, outputId) {
+            const inputText = document.getElementById(inputId).value;
+            const key = document.getElementById(keyId).value;
+            const decrypted = xorDecrypt(inputText, key);
+            document.getElementById(outputId).value = decrypted;
+        }
+
+        function xorEncrypt(text, key) {
+            let output = [];
+            let keyIndex = 0;
+            for (let i = 0; i < text.length; i++) {
+                let charCode = text.charCodeAt(i);
+                let keyCharCode = key.charCodeAt(keyIndex);
+                let encryptedChar = charCode ^ keyCharCode;
+                output.push(encryptedChar);
+                keyIndex = (keyIndex + 1) % key.length;
+            }
+            return output.join(',');
+        }
+
+        function xorDecrypt(text, key) {
+            const inputArray = text.split(',').map(Number);
+            let output = [];
+            let keyIndex = 0;
+            for (let i = 0; i < inputArray.length; i++) {
+                let encryptedChar = inputArray[i];
+                let keyCharCode = key.charCodeAt(keyIndex);
+                let decryptedChar = encryptedChar ^ keyCharCode;
+                output.push(String.fromCharCode(decryptedChar));
+                keyIndex = (keyIndex + 1) % key.length;
+            }
+            return output.join('');
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>[SECURE-XOR-TERMINAL]</h1>
+        <p class="author">SYSTEM STATUS: ONLINE | INITIALIZED BY BILAL BUTT</p>
+
+        <fieldset>
+            <legend>_ENCRYPTION/DECRYPTION_PARAMETERS_</legend>
+            <label for="key">CRYPTO KEY (AES-XOR):</label>
+            <input type="text" id="key" name="key" value="password" autocomplete="off" />
+
+            <label for="inputText">INPUT DATA STREAM:</label>
+            <textarea id="inputText" autocomplete="off">ENTER SECURE DATA HERE...</textarea>
+
+            <div class="button-group">
+                <input type="button" value="ENCRYPT | UPLINK" onclick="onClickEncrypt('inputText', 'key', 'outputText');" />
+                <input type="button" value="DECRYPT | DOWNLINK" onclick="onClickDecrypt('inputText', 'key', 'outputText');" />
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>_PROCESSED_OUTPUT_BUFFER_</legend>
+            <label for="outputText">OUTPUT DATA LOG:</label>
+            <textarea id="outputText" readonly></textarea>
+        </fieldset>
+    </div>
+</body>
+</html>
